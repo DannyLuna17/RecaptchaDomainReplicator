@@ -341,6 +341,7 @@ class RecaptchaDomainReplicator:
         observation_time: int = 0,
         bypass_domain_check: bool = False,
         use_ssl: bool = True,
+        headless: bool = False,
         action: str | None = None,
     ) -> tuple[Chromium | None, TokenHandle | None]:
         """
@@ -465,6 +466,7 @@ class RecaptchaDomainReplicator:
                 bypass_domain_check=bypass_domain_check,
                 original_domain=original_domain,
                 use_ssl=self.server.use_ssl,
+                headless=headless,
             )
 
             # Navigate to the replica page.
@@ -528,6 +530,7 @@ class RecaptchaDomainReplicator:
         bypass_domain_check: bool = False,
         original_domain: str | None = None,
         use_ssl: bool = True,
+        headless: bool = False,
     ) -> None:
         if tab is not None:
             if self._proxy is not None:
@@ -535,6 +538,12 @@ class RecaptchaDomainReplicator:
                     "Proxy was requested but an existing tab was provided; "
                     "proxy can only be applied when launching a new browser. "
                     "Continuing without proxy."
+                )
+            if headless:
+                logger.warning(
+                    "headless=True was requested but an existing tab was provided; "
+                    "headless can only be applied when launching a new browser. "
+                    "Continuing with existing tab."
                 )
             if self._browser_path:
                 logger.warning(
@@ -555,6 +564,12 @@ class RecaptchaDomainReplicator:
                     "proxy can only be applied when launching a new browser. "
                     "Continuing without proxy."
                 )
+            if headless:
+                logger.warning(
+                    "headless=True was requested but an existing browser was provided; "
+                    "headless can only be applied when launching a new browser. "
+                    "Continuing with existing browser."
+                )
             if self._browser_path:
                 logger.warning(
                     "browser_path was provided but an existing browser was provided; "
@@ -573,7 +588,10 @@ class RecaptchaDomainReplicator:
         self._owns_browser = True
         if bypass_domain_check and original_domain:
             co = create_browser_options(
-                domain=original_domain, use_ssl=use_ssl, browser_path=self._browser_path
+                domain=original_domain,
+                use_ssl=use_ssl,
+                browser_path=self._browser_path,
+                headless=headless,
             )
             co = co.new_env()
             self._prune_missing_chromium_extensions(co)
@@ -598,6 +616,8 @@ class RecaptchaDomainReplicator:
                 self._prune_missing_chromium_extensions(co)
                 if self._browser_path:
                     co.set_browser_path(self._browser_path)
+                if headless:
+                    co.headless(True)
                 if use_ssl:
                     co.ignore_certificate_errors(True)
                 if self._proxy is not None:
@@ -617,6 +637,8 @@ class RecaptchaDomainReplicator:
                 co = ChromiumOptions()
                 co = co.new_env()
                 self._prune_missing_chromium_extensions(co)
+                if headless:
+                    co.headless(True)
                 co.set_argument("--no-proxy-server")
                 self.browser = Chromium(addr_or_opts=co)
 

@@ -63,6 +63,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Optional path to the Chrome/Edge executable to launch.",
     )
     replicate.add_argument(
+        "--headless",
+        action="store_true",
+        help="Launch the browser in headless mode.",
+    )
+    replicate.add_argument(
         "--observation-time",
         type=int,
         default=120,
@@ -141,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
                     observation_time=args.observation_time,
                     bypass_domain_check=args.bypass_domain_check,
                     use_ssl=args.use_ssl,
+                    headless=args.headless,
                     action=args.action,
                 )
 

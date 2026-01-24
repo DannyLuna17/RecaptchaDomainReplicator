@@ -101,6 +101,7 @@ with RecaptchaDomainReplicator(
         is_enterprise=False,
         bypass_domain_check=True,
         use_ssl=True,
+        headless=False,
         user_agent=None,
         cookies=None,
         browser=None, # already instanciated browser
@@ -145,6 +146,7 @@ recaptcha-domain-replicator replicate \
 
 • Prints the token (if obtained) as plain text  
 • **logging**: Disabled by default, enable with `--log-level INFO` or `DEBUG`  
+• **`--headless`**: Launch the browser in headless mode (default: headful)  
 • **`--observation-time`**: Set to `0` to run until a token is captured or browser closes
 
 ---

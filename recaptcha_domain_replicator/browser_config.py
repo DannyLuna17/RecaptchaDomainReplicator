@@ -54,7 +54,10 @@ def build_host_resolver_rules(domain: str) -> str:
 
 
 def create_browser_options(
-    domain: str | None = None, use_ssl: bool = True, browser_path: str | None = None
+    domain: str | None = None,
+    use_ssl: bool = True,
+    browser_path: str | None = None,
+    headless: bool = False,
 ) -> ChromiumOptions:
     """
     Build ChromiumOptions configured for optional domain bypass.
@@ -69,6 +72,7 @@ def create_browser_options(
         use_ssl (bool): Whether the local replicator is expected to use HTTPS (SSL).
         When True, the browser is configured to ignore certificate errors so it can
         load pages served with a self-signed certificate.
+        headless (bool): Whether to launch Chromium in headless mode.
 
     Returns:
         ChromiumOptions: Configured options instance.
@@ -79,6 +83,8 @@ def create_browser_options(
     options.auto_port(True)
     if browser_path:
         options.set_browser_path(browser_path)
+    if headless:
+        options.headless(True)
 
     for argument in CHROMIUM_ARGUMENTS:
         options.set_argument(argument)
